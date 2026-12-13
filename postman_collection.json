@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "Student API (MERN Workshop)",
+    "description": "CRUD + stats + Gemini AI endpoints. Set baseUrl, then run top to bottom.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "studentId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "List students",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/students?page=1&limit=10",
+              "host": ["{{baseUrl}}"], "path": ["students"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "ra", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Class stats",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/students/stats", "host": ["{{baseUrl}}"], "path": ["students", "stats"] } }
+        },
+        {
+          "name": "Create student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('studentId', body._id);",
+                  "console.log('Saved studentId =', body._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test\",\n  \"usn\": \"1KS23CA999\",\n  \"email\": \"postman@college.edu\",\n  \"course\": \"BCA\",\n  \"semester\": 5,\n  \"marks\": 77\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/students", "host": ["{{baseUrl}}"], "path": ["students"] }
+          }
+        },
+        {
+          "name": "Get one student",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/students/{{studentId}}", "host": ["{{baseUrl}}"], "path": ["students", "{{studentId}}"] } }
+        },
+        {
+          "name": "Update student",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"marks\": 91\n}" },
+            "url": { "raw": "{{baseUrl}}/students/{{studentId}}", "host": ["{{baseUrl}}"], "path": ["students", "{{studentId}}"] }
+          }
+        },
+        {
+          "name": "Delete student",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/students/{{studentId}}", "host": ["{{baseUrl}}"], "path": ["students", "{{studentId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Error cases (try to break it)",
+      "item": [
+        {
+          "name": "400 - marks out of range",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bad Marks\",\n  \"usn\": \"1KS23CA888\",\n  \"email\": \"bad@college.edu\",\n  \"semester\": 5,\n  \"marks\": 150\n}" },
+            "url": { "raw": "{{baseUrl}}/students", "host": ["{{baseUrl}}"], "path": ["students"] }
+          }
+        },
+        {
+          "name": "400 - invalid id format",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/students/abc", "host": ["{{baseUrl}}"], "path": ["students", "abc"] } }
+        },
+        {
+          "name": "404 - unknown route",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/nope", "host": ["{{baseUrl}}"], "path": ["nope"] } }
+        }
+      ]
+    },
+    {
+      "name": "AI",
+      "item": [
+        {
+          "name": "AI status",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/ai/status", "host": ["{{baseUrl}}"], "path": ["ai", "status"] } }
+        },
+        {
+          "name": "Study tips for a student",
+          "request": { "method": "POST", "url": { "raw": "{{baseUrl}}/ai/feedback/{{studentId}}", "host": ["{{baseUrl}}"], "path": ["ai", "feedback", "{{studentId}}"] } }
+        },
+        {
+          "name": "Chat about the class",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"messages\": [\n    { \"role\": \"user\", \"text\": \"How is the class performing overall?\" }\n  ]\n}" },
+            "url": { "raw": "{{baseUrl}}/ai/chat", "host": ["{{baseUrl}}"], "path": ["ai", "chat"] }
+          }
+        },
+        {
+          "name": "Generate a quiz",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"topic\": \"JavaScript array methods\",\n  \"count\": 3\n}" },
+            "url": { "raw": "{{baseUrl}}/ai/quiz", "host": ["{{baseUrl}}"], "path": ["ai", "quiz"] }
+          }
+        }
+      ]
+    }
+  ]
+}
